@@ -1,0 +1,618 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+@import "leaflet/dist/leaflet.css";
+@import "tailwindcss";
+
+:root {
+  --brand: #ef4444;
+  --brand-dark: #b91c1c;
+  --brand-glow: rgba(239,68,68,0.35);
+  --bg-900: #0a0a0f;
+  --bg-800: #11111a;
+  --bg-700: #18182a;
+  --bg-glass: rgba(24,24,42,0.75);
+  --border: rgba(239,68,68,0.18);
+  --text-primary: #f1f5f9;
+  --text-muted: #94a3b8;
+  --success: #22c55e;
+  --warning: #f59e0b;
+  --info: #38bdf8;
+  --perspective: 1200px;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: 'Inter', sans-serif;
+  background: var(--bg-900);
+  color: var(--text-primary);
+  min-height: 100vh;
+  overflow-x: hidden;
+  perspective: var(--perspective);
+  transform-style: preserve-3d;
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background:
+    radial-gradient(ellipse at 20% 20%, rgba(239,68,68,0.08) 0%, transparent 50%),
+    radial-gradient(ellipse at 80% 80%, rgba(56,189,248,0.06) 0%, transparent 50%),
+    radial-gradient(ellipse at 50% 50%, rgba(139,92,246,0.04) 0%, transparent 60%);
+  pointer-events: none;
+  z-index: 0;
+  animation: bgShift 12s ease-in-out infinite alternate;
+}
+
+@keyframes bgShift {
+  0% { transform: translateZ(0) scale(1) rotate(0deg); }
+  100% { transform: translateZ(20px) scale(1.02) rotate(1deg); }
+}
+
+/* Page transition */
+main {
+  animation: pageIn 0.5s ease forwards;
+}
+
+@keyframes pageIn {
+  from { opacity: 0; transform: translateY(12px) translateZ(-8px); }
+  to { opacity: 1; transform: translateY(0) translateZ(0); }
+}
+
+/* 3D Card tilt effect */
+.glass-card {
+  position: relative;
+  transform-style: preserve-3d;
+  transition: all 0.5s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+.glass-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: 16px;
+  background: linear-gradient(135deg, rgba(255,255,255,0.03) 0%, transparent 50%);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Enhanced 3D Button */
+.btn-emergency {
+  position: relative;
+  transform-style: preserve-3d;
+  transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+}
+.btn-emergency::after {
+  content: '';
+  position: absolute;
+  inset: -8px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(239,68,68,0.2) 0%, transparent 70%);
+  z-index: -1;
+  opacity: 0;
+  transition: opacity 0.3s ease;
+  animation: buttonGlow 2s ease-in-out infinite;
+}
+.btn-emergency:hover::after {
+  opacity: 1;
+}
+
+@keyframes buttonGlow {
+  0%, 100% { transform: scale(1); opacity: 0.5; }
+  50% { transform: scale(1.1); opacity: 1; }
+}
+
+/* 3D Navbar active indicator */
+nav button {
+  position: relative;
+  overflow: hidden;
+}
+nav button::before {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%) translateZ(0);
+  width: 0;
+  height: 2px;
+  background: linear-gradient(90deg, #ef4444, #f87171);
+  border-radius: 2px;
+  transition: width 0.3s ease;
+  box-shadow: 0 0 8px rgba(239,68,68,0.6);
+}
+nav button:hover::before,
+nav button.active::before {
+  width: 60%;
+}
+
+/* Enhanced particles */
+.particle {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  background: rgba(239,68,68,0.4);
+  border-radius: 50%;
+  animation: float 6s ease-in-out infinite;
+  box-shadow: 0 0 6px rgba(239,68,68,0.6), 0 0 12px rgba(239,68,68,0.3);
+  transform-style: preserve-3d;
+}
+.particle:nth-child(2n) {
+  background: rgba(56,189,248,0.4);
+  box-shadow: 0 0 6px rgba(56,189,248,0.6), 0 0 12px rgba(56,189,248,0.3);
+  animation-delay: -2s;
+  animation-duration: 8s;
+}
+.particle:nth-child(3n) {
+  background: rgba(139,92,246,0.4);
+  box-shadow: 0 0 6px rgba(139,92,246,0.6), 0 0 12px rgba(139,92,246,0.3);
+  animation-delay: -4s;
+  animation-duration: 10s;
+}
+.particle:nth-child(5n) {
+  width: 4px;
+  height: 4px;
+  box-shadow: 0 0 8px rgba(255,215,0,0.6), 0 0 16px rgba(255,215,0,0.3);
+  animation-duration: 7s;
+}
+
+/* 3D Scrollbar */
+::-webkit-scrollbar {
+  width: 8px;
+}
+::-webkit-scrollbar-track {
+  background: rgba(255,255,255,0.02);
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb {
+  background: linear-gradient(180deg, rgba(239,68,68,0.4), rgba(239,68,68,0.2));
+  border-radius: 4px;
+  border: 1px solid rgba(239,68,68,0.1);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: linear-gradient(180deg, rgba(239,68,68,0.6), rgba(239,68,68,0.3));
+}
+
+/* Smooth image/icon rendering */
+img, svg, .leaflet-container {
+  transform: translateZ(0);
+  backface-visibility: hidden;
+}
+
+/* 3D Badge pop */
+.badge {
+  transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  transform-style: preserve-3d;
+}
+.badge:hover {
+  transform: translateZ(4px) scale(1.05);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+}
+
+/* Loading shimmer */
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+.loading-shimmer {
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.04), transparent);
+  background-size: 200% 100%;
+  animation: shimmer 2s infinite;
+}
+
+/* Phase stepper 3D */
+.phase-dot {
+  transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  transform-style: preserve-3d;
+}
+.phase-dot.active {
+  transform: translateZ(6px) scale(1.15);
+  box-shadow: 0 0 16px rgba(239,68,68,0.5);
+}
+
+/* Map container 3D */
+.leaflet-container {
+  transform: translateZ(0);
+  transition: transform 0.3s ease;
+}
+.glass-card:has(.leaflet-container):hover {
+  transform: translateY(-4px) translateZ(12px);
+}
+
+/* Input 3D effect */
+input, textarea {
+  transform: translateZ(0);
+  transition: all 0.3s ease;
+}
+input:focus {
+  transform: translateZ(2px);
+  box-shadow: 0 0 0 3px rgba(239,68,68,0.15), 0 4px 12px rgba(0,0,0,0.2), 0 1px 0 rgba(255,255,255,0.1) inset;
+}
+
+/* Button 3D press */
+button:active {
+  transform: scale(0.97) translateZ(0) !important;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.3) !important;
+}
+
+/* Table row 3D hover */
+.calc-table tr {
+  transition: all 0.3s ease;
+  transform-style: preserve-3d;
+}
+.calc-table tr:hover td {
+  transform: translateZ(2px);
+  background: rgba(255,255,255,0.04);
+}
+
+/* Score bar 3D */
+.score-bar-fill {
+  position: relative;
+  transform-style: preserve-3d;
+}
+.score-bar-fill::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 50%;
+  background: linear-gradient(180deg, rgba(255,255,255,0.2), transparent);
+  border-radius: 4px 4px 0 0;
+}
+
+/* Notification badge 3D */
+.badge-best, .badge-dispatched {
+  animation: badgePop 2s ease-in-out infinite;
+}
+@keyframes badgePop {
+  0%, 100% { transform: translateZ(2px) scale(1); }
+  50% { transform: translateZ(4px) scale(1.05); }
+}
+
+/* Progress bar 3D */
+.progress-bar-3d {
+  position: relative;
+  transform-style: preserve-3d;
+  box-shadow: 0 2px 8px rgba(0,0,0,0.3), 0 1px 0 rgba(255,255,255,0.1) inset;
+}
+
+/* Card entrance animation */
+@keyframes cardEntrance {
+  from {
+    opacity: 0;
+    transform: translateY(20px) translateZ(-10px) rotateX(5deg);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) translateZ(0) rotateX(0);
+  }
+}
+.animate-fadeinup {
+  animation: cardEntrance 0.5s ease forwards;
+}
+
+/* Stagger children */
+.stagger-children > * {
+  opacity: 0;
+  animation: cardEntrance 0.4s ease forwards;
+}
+.stagger-children > *:nth-child(1) { animation-delay: 0.05s; }
+.stagger-children > *:nth-child(2) { animation-delay: 0.1s; }
+.stagger-children > *:nth-child(3) { animation-delay: 0.15s; }
+.stagger-children > *:nth-child(4) { animation-delay: 0.2s; }
+.stagger-children > *:nth-child(5) { animation-delay: 0.25s; }
+.stagger-children > *:nth-child(6) { animation-delay: 0.3s; }
+
+/* Glassmorphism Card */
+.glass-card {
+  background: var(--bg-glass);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  backdrop-filter: blur(16px);
+  box-shadow:
+    0 4px 32px rgba(0,0,0,0.4),
+    0 0 0 1px rgba(239,68,68,0.05),
+    0 1px 0 rgba(255,255,255,0.04) inset;
+  transition: all 0.4s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  transform-style: preserve-3d;
+  transform: translateZ(0);
+}
+.glass-card:hover {
+  box-shadow:
+    0 12px 48px rgba(0,0,0,0.5),
+    0 0 30px var(--brand-glow),
+    0 1px 0 rgba(255,255,255,0.06) inset;
+  transform: translateY(-4px) translateZ(8px);
+}
+
+/* Neon Pulse Button */
+.btn-emergency {
+  background: linear-gradient(135deg, #ef4444, #b91c1c);
+  border: none;
+  border-radius: 50%;
+  width: 140px;
+  height: 140px;
+  font-size: 1rem;
+  font-weight: 800;
+  color: #fff;
+  cursor: pointer;
+  position: relative;
+  box-shadow:
+    0 0 30px var(--brand-glow),
+    0 0 60px var(--brand-glow),
+    0 10px 20px rgba(0,0,0,0.4);
+  transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  animation: emergencyPulse 2s infinite;
+  transform-style: preserve-3d;
+  transform: translateZ(0);
+}
+.btn-emergency::before {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, rgba(239,68,68,0.3), transparent);
+  z-index: -1;
+  filter: blur(12px);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.btn-emergency:hover {
+  transform: scale(1.08) translateZ(12px);
+  box-shadow:
+    0 0 50px rgba(239,68,68,0.7),
+    0 0 100px rgba(239,68,68,0.4),
+    0 15px 30px rgba(0,0,0,0.5);
+}
+.btn-emergency:hover::before {
+  opacity: 1;
+}
+.btn-emergency:active {
+  transform: scale(0.97) translateZ(0);
+  box-shadow:
+    0 0 20px rgba(239,68,68,0.5),
+    0 5px 10px rgba(0,0,0,0.4);
+}
+
+@keyframes emergencyPulse {
+  0%, 100% { box-shadow: 0 0 30px var(--brand-glow), 0 0 60px var(--brand-glow), 0 10px 20px rgba(0,0,0,0.4); }
+  50% { box-shadow: 0 0 60px rgba(239,68,68,0.8), 0 0 120px rgba(239,68,68,0.4), 0 15px 30px rgba(0,0,0,0.5); }
+}
+
+/* Ambulance Card States */
+.amb-card {
+  border-radius: 12px;
+  padding: 14px;
+  border: 1px solid rgba(255,255,255,0.06);
+  background: rgba(255,255,255,0.03);
+  transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  cursor: default;
+  transform-style: preserve-3d;
+  transform: translateZ(0);
+}
+.amb-card:hover {
+  transform: translateY(-2px) translateZ(6px);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.3), 0 0 16px rgba(239,68,68,0.1);
+}
+.amb-card.best {
+  border: 2px solid #22c55e;
+  background: rgba(34,197,94,0.08);
+  box-shadow: 0 0 20px rgba(34,197,94,0.25);
+  animation: bestGlow 2s infinite;
+  transform: translateZ(4px);
+}
+.amb-card.selected {
+  border: 2px solid #38bdf8;
+  background: rgba(56,189,248,0.08);
+  box-shadow: 0 0 20px rgba(56,189,248,0.3);
+  transform: translateZ(4px);
+}
+@keyframes bestGlow {
+  0%, 100% { box-shadow: 0 0 20px rgba(34,197,94,0.25); }
+  50% { box-shadow: 0 0 35px rgba(34,197,94,0.5); }
+}
+
+/* Score bar */
+.score-bar-bg { height: 6px; border-radius: 4px; background: rgba(255,255,255,0.08); overflow: hidden; }
+.score-bar-fill { height: 100%; border-radius: 4px; transition: width 1s ease; }
+
+/* Status badge */
+.badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 10px;
+  border-radius: 100px;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.5px;
+  text-transform: uppercase;
+  transform: translateZ(2px);
+  transition: all 0.2s ease;
+}
+.badge-available { background: rgba(34,197,94,0.15); color: #4ade80; border: 1px solid rgba(34,197,94,0.3); }
+.badge-busy { background: rgba(239,68,68,0.15); color: #f87171; border: 1px solid rgba(239,68,68,0.3); }
+.badge-dispatched { background: rgba(56,189,248,0.15); color: #38bdf8; border: 1px solid rgba(56,189,248,0.3); }
+.badge-best { background: rgba(34,197,94,0.2); color: #4ade80; border: 1px solid #22c55e; }
+.badge-pending { background: rgba(245,158,11,0.15); color: #fbbf24; border: 1px solid rgba(245,158,11,0.3); }
+
+/* Patient sidebar participates in normal document scrolling. */
+.sidebar { overflow: visible; }
+
+/* Map container */
+.leaflet-container { background: #0f0f1a !important; border-radius: 16px; }
+.leaflet-tile { filter: brightness(0.6) saturate(0.6) hue-rotate(180deg); }
+
+/* Stat card */
+.stat-card {
+  background: rgba(255,255,255,0.04);
+  border: 1px solid rgba(255,255,255,0.07);
+  border-radius: 14px;
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  transition: all 0.3s cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  transform-style: preserve-3d;
+  transform: translateZ(0);
+}
+.stat-card:hover {
+  background: rgba(255,255,255,0.07);
+  border-color: rgba(239,68,68,0.25);
+  transform: translateY(-2px) translateZ(8px);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.3);
+}
+
+/* Tab nav */
+.tab-btn {
+  padding: 8px 20px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  font-size: 0.85rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  background: transparent;
+  color: var(--text-muted);
+  transform-style: preserve-3d;
+  transform: translateZ(0);
+}
+.tab-btn:hover {
+  transform: translateY(-1px) translateZ(4px);
+  box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+}
+.tab-btn.active {
+  background: rgba(239,68,68,0.15);
+  border-color: rgba(239,68,68,0.4);
+  color: #f87171;
+  transform: translateZ(2px);
+  box-shadow: 0 4px 16px rgba(239,68,68,0.2);
+}
+
+/* Scrollbar */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: rgba(239,68,68,0.3); border-radius: 3px; }
+
+/* Animations */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(20px) translateZ(-10px); }
+  to { opacity: 1; transform: translateY(0) translateZ(0); }
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+@keyframes ping {
+  75%, 100% { transform: scale(2); opacity: 0; }
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0) translateZ(0); }
+  50% { transform: translateY(-6px) translateZ(8px); }
+}
+@keyframes rotate3d {
+  0% { transform: rotateY(0deg); }
+  100% { transform: rotateY(360deg); }
+}
+.animate-fadeinup { animation: fadeInUp 0.4s ease forwards; }
+.spinner { animation: spin 1s linear infinite; }
+
+/* Route line on map */
+.route-line { stroke: #38bdf8; stroke-width: 4; stroke-dasharray: 8 4; }
+
+/* Logo glow */
+.logo-glow { text-shadow: 0 0 20px rgba(239,68,68,0.6); }
+
+/* Table */
+.calc-table th { color: var(--text-muted); font-size: 0.75rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; padding: 8px 12px; }
+.calc-table td { padding: 10px 12px; font-size: 0.88rem; border-top: 1px solid rgba(255,255,255,0.04); }
+.calc-table tr:hover td { background: rgba(255,255,255,0.03); }
+.calc-table tr.best-row td { background: rgba(34,197,94,0.06); color: #4ade80; }
+
+/* 3D Depth utilities */
+.depth-1 { transform: translateZ(1px); }
+.depth-2 { transform: translateZ(2px); }
+.depth-4 { transform: translateZ(4px); }
+.depth-8 { transform: translateZ(8px); }
+.depth-12 { transform: translateZ(12px); }
+
+/* Header 3D effect */
+header {
+  transform-style: preserve-3d;
+  transform: translateZ(0);
+  border-bottom: 1px solid rgba(239,68,68,0.18);
+  box-shadow: 0 4px 24px rgba(0,0,0,0.3), 0 1px 0 rgba(255,255,255,0.04) inset;
+  backdrop-filter: blur(20px);
+}
+
+/* Navbar 3D tabs */
+nav button {
+  position: relative;
+  overflow: hidden;
+  transform-style: preserve-3d;
+}
+nav button::before {
+  content: '';
+  position: absolute;
+  bottom: 0;
+  left: 50%;
+  transform: translateX(-50%) translateZ(0);
+  width: 0;
+  height: 2px;
+  background: linear-gradient(90deg, #ef4444, #f87171);
+  border-radius: 2px;
+  transition: width 0.3s ease;
+  box-shadow: 0 0 8px rgba(239,68,68,0.6);
+}
+nav button:hover::before,
+nav button.active::before {
+  width: 60%;
+}
+
+/* 3D Progress card */
+.glass-card .progress-bar-3d {
+  transform: translateZ(2px);
+  box-shadow: 0 2px 8px rgba(0,0,0,0.3), 0 1px 0 rgba(255,255,255,0.1) inset;
+}
+
+/* Map 3D container */
+.glass-card:has(.leaflet-container) {
+  transform-style: preserve-3d;
+  overflow: hidden;
+}
+
+/* 3D floating particles background */
+.particles {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  overflow: hidden;
+}
+.particle {
+  position: absolute;
+  width: 3px;
+  height: 3px;
+  background: rgba(239,68,68,0.4);
+  border-radius: 50%;
+  animation: float 6s ease-in-out infinite;
+  box-shadow: 0 0 6px rgba(239,68,68,0.6);
+}
+.particle:nth-child(2n) {
+  background: rgba(56,189,248,0.4);
+  box-shadow: 0 0 6px rgba(56,189,248,0.6);
+  animation-delay: -2s;
+  animation-duration: 8s;
+}
+.particle:nth-child(3n) {
+  background: rgba(139,92,246,0.4);
+  box-shadow: 0 0 6px rgba(139,92,246,0.6);
+  animation-delay: -4s;
+  animation-duration: 10s;
+}
+
+/* 3D input focus */
+input:focus {
+  outline: none;
+  border-color: rgba(239,68,68,0.5) !important;
+  box-shadow: 0 0 0 3px rgba(239,68,68,0.15), 0 4px 12px rgba(0,0,0,0.2);
+  transform: translateZ(2px);
+}
